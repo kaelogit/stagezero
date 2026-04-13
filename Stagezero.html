@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo Card Component</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .todo-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 24px;
+            width: 100%;
+            max-width: 480px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .todo-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .checkbox-wrapper {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .complete-checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .complete-checkbox:focus {
+            outline: 3px solid #667eea;
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        .title-section {
+            flex: 1;
+        }
+
+        .todo-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .todo-title.completed {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .priority-high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .priority-medium {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .priority-low {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .todo-description {
+            color: #4b5563;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .meta-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 12px;
+        }
+
+        .meta-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .meta-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .meta-value {
+            font-size: 0.875rem;
+            color: #1f2937;
+            font-weight: 600;
+        }
+
+        .due-date {
+            color: #4f46e5;
+        }
+
+        .time-remaining {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .time-remaining.urgent {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .time-remaining.warning {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .time-remaining.good {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .time-remaining.overdue {
+            background: #fecaca;
+            color: #991b1b;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .status-progress {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .status-done {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .tags-section {
+            margin-bottom: 20px;
+        }
+
+        .tags-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            list-style: none;
+        }
+
+        .tag {
+            padding: 6px 14px;
+            background: #f3f4f6;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #374151;
+            font-weight: 500;
+            border: 1px solid #e5e7eb;
+            transition: all 0.2s ease;
+        }
+
+        .tag:hover {
+            background: #e5e7eb;
+            transform: translateY(-1px);
+        }
+
+        .tag-work {
+            background: #dbeafe;
+            color: #1e40af;
+            border-color: #bfdbfe;
+        }
+
+        .tag-urgent {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+
+        .tag-design {
+            background: #fce7f3;
+            color: #9d174d;
+            border-color: #fbcfe8;
+        }
+
+        .actions-section {
+            display: flex;
+            gap: 12px;
+            padding-top: 16px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:focus {
+            outline: 3px solid #667eea;
+            outline-offset: 2px;
+        }
+
+        .btn-edit {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .btn-edit:hover {
+            background: #e5e7eb;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn-delete:hover {
+            background: #fecaca;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 16px;
+            }
+
+            .todo-card {
+                padding: 20px;
+            }
+
+            .todo-title {
+                font-size: 1.25rem;
+            }
+
+            .card-header {
+                gap: 12px;
+            }
+
+            .actions-section {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 320px) {
+            .todo-card {
+                padding: 16px;
+            }
+
+            .todo-title {
+                font-size: 1.1rem;
+            }
+
+            .meta-section {
+                padding: 12px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <article class="todo-card" data-testid="test-todo-card" role="region" aria-label="Task card">
+        <div class="card-header">
+            <div class="checkbox-wrapper">
+                <input 
+                    type="checkbox" 
+                    id="complete-toggle" 
+                    class="complete-checkbox" 
+                    data-testid="test-todo-complete-toggle"
+                    aria-label="Mark task as complete"
+                >
+            </div>
+            <div class="title-section">
+                <h2 class="todo-title" data-testid="test-todo-title">Complete Frontend Architecture Review</h2>
+                <span 
+                    class="priority-badge priority-high" 
+                    data-testid="test-todo-priority"
+                    aria-label="Priority: High"
+                >
+                    High
+                </span>
+            </div>
+        </div>
+
+        <p class="todo-description" data-testid="test-todo-description">
+            Review and document the current frontend architecture, identify performance bottlenecks, 
+            and propose optimization strategies for the upcoming release cycle.
+        </p>
+
+        <div class="meta-section">
+            <div class="meta-row">
+                <span class="meta-label">📅 Due:</span>
+                <time class="meta-value due-date" data-testid="test-todo-due-date" datetime="2026-04-16T18:00:00Z">
+                    Due Apr 16, 2026
+                </time>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">⏰ Time Remaining:</span>
+                <span class="time-remaining" data-testid="test-todo-time-remaining" aria-live="polite">
+                    Calculating...
+                </span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">📊 Status:</span>
+                <span class="status-badge status-pending" data-testid="test-todo-status" aria-label="Status: Pending">
+                    <span>⏳</span> Pending
+                </span>
+            </div>
+        </div>
+
+        <div class="tags-section">
+            <ul class="tags-list" data-testid="test-todo-tags" role="list" aria-label="Task tags">
+                <li class="tag tag-work" data-testid="test-todo-tag-work" role="listitem">work</li>
+                <li class="tag tag-urgent" data-testid="test-todo-tag-urgent" role="listitem">urgent</li>
+                <li class="tag tag-design" role="listitem">design</li>
+            </ul>
+        </div>
+
+        <div class="actions-section">
+            <button 
+                class="btn btn-edit" 
+                data-testid="test-todo-edit-button"
+                aria-label="Edit task"
+            >
+                <span>✏️</span> Edit
+            </button>
+            <button 
+                class="btn btn-delete" 
+                data-testid="test-todo-delete-button"
+                aria-label="Delete task"
+            >
+                <span>🗑️</span> Delete
+            </button>
+        </div>
+    </article>
+
+    <script>
+        const DUE_DATE = new Date('2026-04-16T18:00:00Z');
+
+        const checkbox = document.getElementById('complete-toggle');
+        const title = document.querySelector('[data-testid="test-todo-title"]');
+        const statusBadge = document.querySelector('[data-testid="test-todo-status"]');
+        const timeRemainingEl = document.querySelector('[data-testid="test-todo-time-remaining"]');
+        const editBtn = document.querySelector('[data-testid="test-todo-edit-button"]');
+        const deleteBtn = document.querySelector('[data-testid="test-todo-delete-button"]');
+
+        function updateTimeRemaining() {
+            const now = new Date();
+            const diff = DUE_DATE - now;
+
+            timeRemainingEl.classList.remove('urgent', 'warning', 'good', 'overdue');
+
+            if (diff < 0) {
+                const hoursOverdue = Math.abs(Math.floor(diff / (1000 * 60 * 60)));
+                const daysOverdue = Math.floor(hoursOverdue / 24);
+
+                if (daysOverdue > 0) {
+                    timeRemainingEl.textContent = `Overdue by ${daysOverdue} day${daysOverdue > 1 ? 's' : ''}`;
+                } else if (hoursOverdue > 0) {
+                    timeRemainingEl.textContent = `Overdue by ${hoursOverdue} hour${hoursOverdue > 1 ? 's' : ''}`;
+                } else {
+                    const minutesOverdue = Math.abs(Math.floor(diff / (1000 * 60)));
+                    if (minutesOverdue > 0) {
+                        timeRemainingEl.textContent = `Overdue by ${minutesOverdue} minute${minutesOverdue > 1 ? 's' : ''}`;
+                    } else {
+                        timeRemainingEl.textContent = 'Due now!';
+                    }
+                }
+                timeRemainingEl.classList.add('overdue');
+            } else if (diff === 0) {
+                timeRemainingEl.textContent = 'Due now!';
+                timeRemainingEl.classList.add('urgent');
+            } else {
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+                if (days === 0 && hours === 0 && minutes === 0) {
+                    timeRemainingEl.textContent = 'Due now!';
+                    timeRemainingEl.classList.add('urgent');
+                } else if (days === 0 && hours === 0) {
+                    timeRemainingEl.textContent = `Due in ${minutes} minute${minutes > 1 ? 's' : ''}`;
+                    timeRemainingEl.classList.add('urgent');
+                } else if (days === 0) {
+                    if (hours === 1) {
+                        timeRemainingEl.textContent = 'Due in 1 hour';
+                    } else if (hours < 6) {
+                        timeRemainingEl.textContent = `Due in ${hours} hours`;
+                    } else {
+                        timeRemainingEl.textContent = 'Due today';
+                    }
+                    timeRemainingEl.classList.add(hours < 6 ? 'urgent' : 'warning');
+                } else if (days === 1) {
+                    timeRemainingEl.textContent = 'Due tomorrow';
+                    timeRemainingEl.classList.add('warning');
+                } else {
+                    timeRemainingEl.textContent = `Due in ${days} days`;
+                    timeRemainingEl.classList.add('good');
+                }
+            }
+        }
+
+        function handleToggle() {
+            const isCompleted = checkbox.checked;
+
+            if (isCompleted) {
+                title.classList.add('completed');
+                statusBadge.className = 'status-badge status-done';
+                statusBadge.innerHTML = '<span>✅</span> Done';
+                statusBadge.setAttribute('aria-label', 'Status: Done');
+            } else {
+                title.classList.remove('completed');
+                statusBadge.className = 'status-badge status-pending';
+                statusBadge.innerHTML = '<span>⏳</span> Pending';
+                statusBadge.setAttribute('aria-label', 'Status: Pending');
+            }
+        }
+
+        function handleEdit() {
+            console.log('Edit clicked');
+            alert('Edit functionality would open an edit modal here');
+        }
+
+        function handleDelete() {
+            console.log('Delete clicked');
+            if (confirm('Are you sure you want to delete this task?')) {
+                alert('Task deleted!');
+            }
+        }
+
+        checkbox.addEventListener('change', handleToggle);
+        editBtn.addEventListener('click', handleEdit);
+        deleteBtn.addEventListener('click', handleDelete);
+
+        updateTimeRemaining();
+
+        setInterval(updateTimeRemaining, 60000);
+    </script>
+</body>
+</html>
